@@ -1,0 +1,756 @@
+{
+  "task": "Task 12.3 QueryRewrite",
+  "date": "2026-10-23",
+  "testset": "data/eval/rag_testset.json",
+  "k": 3,
+  "rounds": 3,
+  "env": {
+    "collection": "doc_chunks_v3",
+    "chunks": 43,
+    "hybrid": true,
+    "rerank": true,
+    "candidate_k": 20,
+    "dense_k": 20,
+    "sparse_k": 20,
+    "rrf_k": 60,
+    "max_queries": 2
+  },
+  "configs": {
+    "rewrite_off": {
+      "hit_majority": "6/6",
+      "cases": [
+        {
+          "id": 1,
+          "category": "明确答案",
+          "question": "Milvus 的距离度量应该选哪个",
+          "expect_source": "rag.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "rag.md",
+                "vector-db-notes.txt",
+                "vector-db-notes.txt"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "rag.md",
+                "vector-db-notes.txt",
+                "vector-db-notes.txt"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "rag.md",
+                "vector-db-notes.txt",
+                "vector-db-notes.txt"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": []
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "rag.md",
+          "stable_returned": true
+        },
+        {
+          "id": 2,
+          "category": "特定章节",
+          "question": "递归切块器的分隔符表里为什么同时有全角和半角标点",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": []
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "markdown-features.md",
+          "stable_returned": true
+        },
+        {
+          "id": 3,
+          "category": "精确关键词",
+          "question": "chunk_overlap 应该设成多少",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "markdown-features.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": []
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "markdown-features.md",
+          "stable_returned": true
+        },
+        {
+          "id": 4,
+          "category": "语义近似措辞不同",
+          "question": "怎么让切块不要从句子中间截断",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "rag.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "rag.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "rag.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": []
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "rag.md",
+          "stable_returned": true
+        },
+        {
+          "id": 5,
+          "category": "多文档相关",
+          "question": "bge-m3 的向量维度是多少，写入时要注意什么",
+          "expect_source": "vector-db-notes.txt",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "vector-db-notes.txt",
+                "rag-architecture.pdf",
+                "rag-architecture.pdf"
+              ],
+              "hit": true,
+              "top1": "vector-db-notes.txt",
+              "extras": []
+            },
+            {
+              "returned": [
+                "vector-db-notes.txt",
+                "rag-architecture.pdf",
+                "rag-architecture.pdf"
+              ],
+              "hit": true,
+              "top1": "vector-db-notes.txt",
+              "extras": []
+            },
+            {
+              "returned": [
+                "vector-db-notes.txt",
+                "rag-architecture.pdf",
+                "rag-architecture.pdf"
+              ],
+              "hit": true,
+              "top1": "vector-db-notes.txt",
+              "extras": []
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "vector-db-notes.txt",
+          "stable_returned": true
+        },
+        {
+          "id": 6,
+          "category": "文档内容重复",
+          "question": "切块为什么要保留元数据",
+          "expect_source": "rag.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": []
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "markdown-features.md",
+          "stable_returned": true
+        },
+        {
+          "id": 7,
+          "category": "无足够答案",
+          "question": "公司食堂午饭几点开",
+          "expect_source": null,
+          "expect_answerable": false,
+          "rounds": [
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag-architecture.pdf"
+              ],
+              "hit": null,
+              "top1": "markdown-features.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag-architecture.pdf"
+              ],
+              "hit": null,
+              "top1": "markdown-features.md",
+              "extras": []
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag-architecture.pdf"
+              ],
+              "hit": null,
+              "top1": "markdown-features.md",
+              "extras": []
+            }
+          ],
+          "hit_majority": null,
+          "hit_rounds": [
+            null,
+            null,
+            null
+          ],
+          "top1_majority": "markdown-features.md",
+          "stable_returned": true
+        }
+      ]
+    },
+    "rewrite_on": {
+      "hit_majority": "6/6",
+      "cases": [
+        {
+          "id": 1,
+          "category": "明确答案",
+          "question": "Milvus 的距离度量应该选哪个",
+          "expect_source": "rag.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "rag.md",
+                "vector-db-notes.txt",
+                "vector-db-notes.txt"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": [
+                "Milvus 相似度度量类型如何选择 向量索引 距离计算方式",
+                "Milvus 向量检索 距离度量 配置 推荐 适用场景"
+              ]
+            },
+            {
+              "returned": [
+                "rag.md",
+                "vector-db-notes.txt",
+                "vector-db-notes.txt"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": [
+                "Milvus 相似度度量方式如何选择",
+                "Milvus 向量检索距离函数选型"
+              ]
+            },
+            {
+              "returned": [
+                "rag.md",
+                "vector-db-notes.txt",
+                "vector-db-notes.txt"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": [
+                "Milvus 向量相似度度量方式如何选择",
+                "Milvus 支持哪些距离计算指标及适用场景"
+              ]
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "rag.md",
+          "stable_returned": true
+        },
+        {
+          "id": 2,
+          "category": "特定章节",
+          "question": "递归切块器的分隔符表里为什么同时有全角和半角标点",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": [
+                "递归文本分块器分隔符列表同时配置全角与半角标点的设计原因",
+                "递归切分组件分隔符集合包含全角标点和半角标点的作用"
+              ]
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": [
+                "递归文本切分器分隔符列表同时配置全角标点与半角标点的原因",
+                "递归分块器分隔符集合为何包含全角符号和半角符号"
+              ]
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": [
+                "递归文本分割器 separators 配置同时包含全角与半角标点的设计原因",
+                "递归切块器 分隔符列表 兼容全角半角符号 的作用与目的"
+              ]
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "markdown-features.md",
+          "stable_returned": true
+        },
+        {
+          "id": 3,
+          "category": "精确关键词",
+          "question": "chunk_overlap 应该设成多少",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "markdown-features.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": [
+                "文本切分时重叠长度设置多少比较合适",
+                "chunk overlap 参数的推荐取值是多少"
+              ]
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": [
+                "分块时相邻文本块重叠大小应设置为多少",
+                "文本切片重叠长度参数如何取值"
+              ]
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": [
+                "文本分块重叠长度通常推荐设置多大",
+                "切分文本块时重叠参数合适取值是多少"
+              ]
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "markdown-features.md",
+          "stable_returned": true
+        },
+        {
+          "id": 4,
+          "category": "语义近似措辞不同",
+          "question": "怎么让切块不要从句子中间截断",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "rag.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": [
+                "文本分块时怎样避免在句子中间切断",
+                "按句子边界进行切分以保持内容完整的方法"
+              ]
+            },
+            {
+              "returned": [
+                "rag.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": [
+                "文本分块如何按句子边界切分避免句子被截断",
+                "文档切分保持句子完整性不拆分句子的方法"
+              ]
+            },
+            {
+              "returned": [
+                "rag.md",
+                "markdown-features.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "rag.md",
+              "extras": [
+                "文档分块如何按句子边界切分避免句子被截断",
+                "文本切块时怎样保持完整句子不被从中间分割"
+              ]
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "rag.md",
+          "stable_returned": true
+        },
+        {
+          "id": 5,
+          "category": "多文档相关",
+          "question": "bge-m3 的向量维度是多少，写入时要注意什么",
+          "expect_source": "vector-db-notes.txt",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "vector-db-notes.txt",
+                "rag-architecture.pdf",
+                "rag-architecture.pdf"
+              ],
+              "hit": true,
+              "top1": "vector-db-notes.txt",
+              "extras": [
+                "bge-m3 embedding 向量维度大小及索引写入注意事项",
+                "bge-m3 向量表示维度参数与数据入库写入要求"
+              ]
+            },
+            {
+              "returned": [
+                "vector-db-notes.txt",
+                "rag-architecture.pdf",
+                "rag-architecture.pdf"
+              ],
+              "hit": true,
+              "top1": "vector-db-notes.txt",
+              "extras": [
+                "BGE-M3 模型输出 embedding 向量维度 长度 参数",
+                "BGE-M3 向量写入 注意事项 维度匹配 存储配置"
+              ]
+            },
+            {
+              "returned": [
+                "vector-db-notes.txt",
+                "rag-architecture.pdf",
+                "rag-architecture.pdf"
+              ],
+              "hit": true,
+              "top1": "vector-db-notes.txt",
+              "extras": [
+                "BGE-M3 模型生成的 embedding 向量维度",
+                "BGE-M3 向量写入时的注意事项"
+              ]
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "vector-db-notes.txt",
+          "stable_returned": true
+        },
+        {
+          "id": 6,
+          "category": "文档内容重复",
+          "question": "切块为什么要保留元数据",
+          "expect_source": "rag.md",
+          "expect_answerable": true,
+          "rounds": [
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": [
+                "分块处理中保留元数据的原因",
+                "文本切片为什么需要维护附加属性信息"
+              ]
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": [
+                "分块为何需要保存描述信息",
+                "切片过程中保留附加属性的作用"
+              ]
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag.md"
+              ],
+              "hit": true,
+              "top1": "markdown-features.md",
+              "extras": [
+                "数据分块后保存元数据的目的有哪些",
+                "文档切片过程中保留元数据的原因是什么"
+              ]
+            }
+          ],
+          "hit_majority": true,
+          "hit_rounds": [
+            true,
+            true,
+            true
+          ],
+          "top1_majority": "markdown-features.md",
+          "stable_returned": true
+        },
+        {
+          "id": 7,
+          "category": "无足够答案",
+          "question": "公司食堂午饭几点开",
+          "expect_source": null,
+          "expect_answerable": false,
+          "rounds": [
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag-architecture.pdf"
+              ],
+              "hit": null,
+              "top1": "markdown-features.md",
+              "extras": [
+                "公司餐厅中午开始供餐的时间",
+                "员工食堂午餐开放时间是几点"
+              ]
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "rag-architecture.pdf"
+              ],
+              "hit": null,
+              "top1": "markdown-features.md",
+              "extras": [
+                "单位餐厅午餐开放时间",
+                "员工食堂中午供餐开始时间"
+              ]
+            },
+            {
+              "returned": [
+                "markdown-features.md",
+                "rag.md",
+                "deployment-checklist.html"
+              ],
+              "hit": null,
+              "top1": "markdown-features.md",
+              "extras": [
+                "企业员工餐厅午餐开放时间",
+                "单位内部食堂中午供餐时间安排"
+              ]
+            }
+          ],
+          "hit_majority": null,
+          "hit_rounds": [
+            null,
+            null,
+            null
+          ],
+          "top1_majority": "markdown-features.md",
+          "stable_returned": false
+        }
+      ]
+    }
+  },
+  "diff": {
+    "gained": [],
+    "lost": [],
+    "reordered_top1": []
+  }
+}

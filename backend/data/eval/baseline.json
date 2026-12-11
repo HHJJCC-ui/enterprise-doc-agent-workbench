@@ -1,0 +1,192 @@
+{
+  "version": "2026-10-16",
+  "task": "Task 12 —— RAG Chain 基线（冻结）",
+  "note": "Task 12.0~12.6 的一切对比都必须与本文件对照。不得改写本文件；若要重跑，另存 baseline-<日期>.json 并说明差异原因。",
+  "env": {
+    "collection": "doc_chunks",
+    "index": "COSINE / FLAT",
+    "embedding_model": "BAAI/bge-m3 (1024d)",
+    "llm_model": "deepseek-flash",
+    "chunks": 43,
+    "sample_files": 8
+  },
+  "testset": "data/eval/rag_testset.json",
+  "k": 3,
+  "summary": {
+    "answerable_cases": 6,
+    "hit_cases": 5,
+    "hit_rate": "5/6",
+    "missed": [
+      {
+        "id": 6,
+        "category": "文档内容重复",
+        "expect": "rag.md",
+        "actual_top1": "markdown-features.md"
+      }
+    ],
+    "unanswerable_cases": 1,
+    "answerable_top1_range": [
+      0.5768,
+      0.705
+    ],
+    "unanswerable_top1": [
+      0.4032
+    ],
+    "best_answerable_top1": 0.705,
+    "separable_by_score": true,
+    "gap_min_answerable_vs_unanswerable": 0.1736,
+    "gap_best_answerable_vs_unanswerable": 0.3018
+  },
+  "known_weakness": [
+    {
+      "case_id": 6,
+      "category": "文档内容重复",
+      "question": "切块为什么要保留元数据",
+      "expect_source": "rag.md",
+      "actual_top1": "markdown-features.md",
+      "detail": "rag.md 第 32 行「切块和向量化都必须保留元数据，否则后续无法做来源溯源」才是直接回答；同主题的 markdown-features.md 有 3 个片段挤占 Top-3，rag.md 未进 Top-3。属检索质量问题，交 Task 12.0 基线体检处理。"
+    }
+  ],
+  "cases": [
+    {
+      "id": 1,
+      "category": "明确答案",
+      "question": "Milvus 的距离度量应该选哪个",
+      "expect_source": "rag.md",
+      "expect_answerable": true,
+      "top1_filename": "rag.md",
+      "top1_score": 0.705,
+      "top1_hit": true,
+      "returned": [
+        "rag.md",
+        "vector-db-notes.txt",
+        "vector-db-notes.txt"
+      ],
+      "scores": [
+        0.705,
+        0.6532,
+        0.6296
+      ]
+    },
+    {
+      "id": 2,
+      "category": "特定章节",
+      "question": "递归切块器的分隔符表里为什么同时有全角和半角标点",
+      "expect_source": "markdown-features.md",
+      "expect_answerable": true,
+      "top1_filename": "markdown-features.md",
+      "top1_score": 0.6565,
+      "top1_hit": true,
+      "returned": [
+        "markdown-features.md",
+        "rag.md",
+        "rag.md"
+      ],
+      "scores": [
+        0.6565,
+        0.6122,
+        0.5552
+      ]
+    },
+    {
+      "id": 3,
+      "category": "精确关键词",
+      "question": "chunk_overlap 应该设成多少",
+      "expect_source": "markdown-features.md",
+      "expect_answerable": true,
+      "top1_filename": "markdown-features.md",
+      "top1_score": 0.6269,
+      "top1_hit": true,
+      "returned": [
+        "markdown-features.md",
+        "markdown-features.md",
+        "rag.md"
+      ],
+      "scores": [
+        0.6269,
+        0.612,
+        0.5337
+      ]
+    },
+    {
+      "id": 4,
+      "category": "语义近似措辞不同",
+      "question": "怎么让切块不要从句子中间截断",
+      "expect_source": "markdown-features.md",
+      "expect_answerable": true,
+      "top1_filename": "markdown-features.md",
+      "top1_score": 0.6419,
+      "top1_hit": true,
+      "returned": [
+        "markdown-features.md",
+        "rag.md",
+        "markdown-features.md"
+      ],
+      "scores": [
+        0.6419,
+        0.625,
+        0.6025
+      ]
+    },
+    {
+      "id": 5,
+      "category": "多文档相关",
+      "question": "bge-m3 的向量维度是多少，写入时要注意什么",
+      "expect_source": "vector-db-notes.txt",
+      "expect_answerable": true,
+      "top1_filename": "vector-db-notes.txt",
+      "top1_score": 0.5924,
+      "top1_hit": true,
+      "returned": [
+        "vector-db-notes.txt",
+        "markdown-features.md",
+        "rag.md"
+      ],
+      "scores": [
+        0.5924,
+        0.544,
+        0.5341
+      ]
+    },
+    {
+      "id": 6,
+      "category": "文档内容重复",
+      "question": "切块为什么要保留元数据",
+      "expect_source": "rag.md",
+      "expect_answerable": true,
+      "top1_filename": "markdown-features.md",
+      "top1_score": 0.5768,
+      "top1_hit": false,
+      "returned": [
+        "markdown-features.md",
+        "markdown-features.md",
+        "markdown-features.md"
+      ],
+      "scores": [
+        0.5768,
+        0.5723,
+        0.5722
+      ]
+    },
+    {
+      "id": 7,
+      "category": "无足够答案",
+      "question": "公司食堂午饭几点开",
+      "expect_source": null,
+      "expect_answerable": false,
+      "top1_filename": "rag.md",
+      "top1_score": 0.4032,
+      "top1_hit": null,
+      "returned": [
+        "rag.md",
+        "markdown-features.md",
+        "meeting-minutes.docx"
+      ],
+      "scores": [
+        0.4032,
+        0.3784,
+        0.3738
+      ]
+    }
+  ]
+}

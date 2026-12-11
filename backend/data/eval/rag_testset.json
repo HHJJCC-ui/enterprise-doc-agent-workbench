@@ -1,0 +1,35 @@
+{
+  "version": "2026-10-16",
+  "frozen": true,
+  "note": "Task 12 冻结的基线测试集。Task 12.0~12.6 的所有对比必须用这组问题，不得增删改。理由：每一项优化都需要同一个基准，否则前后的提升数字不可比。",
+  "k": 3,
+  "cases": [
+    {"id": 1, "category": "明确答案",
+     "question": "Milvus 的距离度量应该选哪个",
+     "expect_source": "rag.md", "expect_answerable": true},
+
+    {"id": 2, "category": "特定章节",
+     "question": "递归切块器的分隔符表里为什么同时有全角和半角标点",
+     "expect_source": "markdown-features.md", "expect_answerable": true},
+
+    {"id": 3, "category": "精确关键词",
+     "question": "chunk_overlap 应该设成多少",
+     "expect_source": "markdown-features.md", "expect_answerable": true},
+
+    {"id": 4, "category": "语义近似措辞不同",
+     "question": "怎么让切块不要从句子中间截断",
+     "expect_source": "markdown-features.md", "expect_answerable": true},
+
+    {"id": 5, "category": "多文档相关",
+     "question": "bge-m3 的向量维度是多少，写入时要注意什么",
+     "expect_source": "vector-db-notes.txt", "expect_answerable": true},
+
+    {"id": 6, "category": "文档内容重复",
+     "question": "切块为什么要保留元数据",
+     "expect_source": "rag.md", "expect_answerable": true},
+
+    {"id": 7, "category": "无足够答案",
+     "question": "公司食堂午饭几点开",
+     "expect_source": null, "expect_answerable": false}
+  ]
+}

@@ -1,0 +1,354 @@
+{
+  "task": "Task 12.0 检索基线体检",
+  "date": "2026-10-16",
+  "note": "零 LLM 成本。变体集合建在独立 collection（base_500_150 / v_300_60 / v_800_200 / v_500_150_titlepath），生产集合 doc_chunks 未被改动。本文件是后续所有优化（12.1~12.6）的对照基准。",
+  "env": {
+    "collection": "doc_chunks",
+    "uri": "./data/milvus/langchain.db",
+    "embedding": "BAAI/bge-m3",
+    "llm_called": false
+  },
+  "check1_metric": {
+    "metric_type": "COSINE",
+    "index_type": "FLAT",
+    "answerable_top1": 0.705,
+    "unanswerable_top1": 0.4032
+  },
+  "check4_metadata": {
+    "contract": [
+      "source",
+      "filename",
+      "file_type",
+      "start_index",
+      "chunk_index",
+      "h1",
+      "h2",
+      "h3",
+      "page"
+    ],
+    "missing": [],
+    "pdf_pages": [
+      0,
+      1
+    ]
+  },
+  "check5_structure": {
+    "base_chunks": 43,
+    "odd_fence": 0,
+    "heading_in_body": 0,
+    "table_edge": 1,
+    "tiny": 4,
+    "md_missing_h2": 1
+  },
+  "check2_3_variants": {
+    "base_500_150": {
+      "label": "生产参数（当前）",
+      "chunk_size": 500,
+      "chunk_overlap": 150,
+      "title_path": false,
+      "chunks": 43,
+      "sec": 4.4,
+      "k1_hit": 5,
+      "k3_hit": 5,
+      "k5_hit": 6,
+      "k10_hit": 6,
+      "k3_avg_top1": 0.6331,
+      "k3_detail": [
+        [
+          1,
+          "rag.md",
+          "rag.md",
+          0.705,
+          true
+        ],
+        [
+          2,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.657,
+          true
+        ],
+        [
+          3,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6261,
+          true
+        ],
+        [
+          4,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6419,
+          true
+        ],
+        [
+          5,
+          "vector-db-notes.txt",
+          "vector-db-notes.txt",
+          0.5918,
+          true
+        ],
+        [
+          6,
+          "rag.md",
+          "markdown-features.md",
+          0.577,
+          false
+        ]
+      ],
+      "unanswerable_top1": 0.4038
+    },
+    "v_300_60": {
+      "label": "更小块 + 更小重叠",
+      "chunk_size": 300,
+      "chunk_overlap": 60,
+      "title_path": false,
+      "chunks": 50,
+      "sec": 4.4,
+      "k1_hit": 5,
+      "k3_hit": 5,
+      "k5_hit": 6,
+      "k10_hit": 6,
+      "k3_avg_top1": 0.6339,
+      "k3_detail": [
+        [
+          1,
+          "rag.md",
+          "rag.md",
+          0.7057,
+          true
+        ],
+        [
+          2,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6565,
+          true
+        ],
+        [
+          3,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6669,
+          true
+        ],
+        [
+          4,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6419,
+          true
+        ],
+        [
+          5,
+          "vector-db-notes.txt",
+          "vector-db-notes.txt",
+          0.5555,
+          true
+        ],
+        [
+          6,
+          "rag.md",
+          "markdown-features.md",
+          0.5768,
+          false
+        ]
+      ],
+      "unanswerable_top1": 0.4032
+    },
+    "v_800_200": {
+      "label": "更大块",
+      "chunk_size": 800,
+      "chunk_overlap": 200,
+      "title_path": false,
+      "chunks": 41,
+      "sec": 4.2,
+      "k1_hit": 5,
+      "k3_hit": 5,
+      "k5_hit": 6,
+      "k10_hit": 6,
+      "k3_avg_top1": 0.6295,
+      "k3_detail": [
+        [
+          1,
+          "rag.md",
+          "rag.md",
+          0.7051,
+          true
+        ],
+        [
+          2,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6567,
+          true
+        ],
+        [
+          3,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6275,
+          true
+        ],
+        [
+          4,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6421,
+          true
+        ],
+        [
+          5,
+          "vector-db-notes.txt",
+          "vector-db-notes.txt",
+          0.5691,
+          true
+        ],
+        [
+          6,
+          "rag.md",
+          "markdown-features.md",
+          0.5767,
+          false
+        ]
+      ],
+      "unanswerable_top1": 0.4033
+    },
+    "v_500_150_titlepath": {
+      "label": "生产参数 + 标题路径拼入正文",
+      "chunk_size": 500,
+      "chunk_overlap": 150,
+      "title_path": true,
+      "chunks": 43,
+      "sec": 4.4,
+      "k1_hit": 4,
+      "k3_hit": 6,
+      "k5_hit": 6,
+      "k10_hit": 6,
+      "k3_avg_top1": 0.6228,
+      "k3_detail": [
+        [
+          1,
+          "rag.md",
+          "vector-db-notes.txt",
+          0.6532,
+          true
+        ],
+        [
+          2,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6488,
+          true
+        ],
+        [
+          3,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6178,
+          true
+        ],
+        [
+          4,
+          "markdown-features.md",
+          "markdown-features.md",
+          0.6515,
+          true
+        ],
+        [
+          5,
+          "vector-db-notes.txt",
+          "vector-db-notes.txt",
+          0.5924,
+          true
+        ],
+        [
+          6,
+          "rag.md",
+          "markdown-features.md",
+          0.5734,
+          true
+        ]
+      ],
+      "unanswerable_top1": 0.3736
+    }
+  },
+  "supplement": {
+    "case6_rag_md_rank": {
+      "base_500_150": {
+        "rank": 4,
+        "top1": "markdown-features.md",
+        "top1_score": 0.577
+      },
+      "v_300_60": {
+        "rank": 4,
+        "top1": "markdown-features.md",
+        "top1_score": 0.5768
+      },
+      "v_800_200": {
+        "rank": 4,
+        "top1": "markdown-features.md",
+        "top1_score": 0.5767
+      },
+      "v_500_150_titlepath": {
+        "rank": 3,
+        "top1": "markdown-features.md",
+        "top1_score": 0.5734
+      }
+    },
+    "case1_top1_shift": {
+      "base_500_150": {
+        "rank": 1,
+        "top1": "rag.md",
+        "top1_score": 0.705
+      },
+      "v_300_60": {
+        "rank": 1,
+        "top1": "rag.md",
+        "top1_score": 0.7049
+      },
+      "v_800_200": {
+        "rank": 1,
+        "top1": "rag.md",
+        "top1_score": 0.7051
+      },
+      "v_500_150_titlepath": {
+        "rank": 2,
+        "top1": "vector-db-notes.txt",
+        "top1_score": 0.6532
+      }
+    },
+    "table_integrity": {
+      "file": "markdown-features.md",
+      "h2": "参数对照表",
+      "table_rows_in_one_chunk": 6,
+      "chunk_len": 264,
+      "conclusion": "表格 6 行完整落在同一块内 —— 体检脚本「以 | 开头/结尾」的告警是误报"
+    }
+  },
+  "conclusions": {
+    "1_metric": "✅ 正确：metric_type=COSINE / index_type=FLAT；分数越大越相似（有答案 0.7050 > 无答案 0.4032）",
+    "2_chunk_params": "✅ 不是瓶颈：300/60、500/150、800/200 三组 k=3 命中率都是 5/6，k3 均分差 <0.005；case6 里 rag.md 三组排名都是第 4 → 不需要改切块参数",
+    "3_top_k": "🔴 唯一有真实收益的旋钮：k=1→5/6、k=3→5/6、k=5→6/6、k=10→6/6 → 默认 k 由 3 提到 5",
+    "4_metadata": "✅ 9 个契约键全部随结果返回；PDF page 为 0-based（实测 0/1）",
+    "5_structure": "✅ 未破坏语义结构：``` fence 奇数块 0；正文混入标题行 0；表格完整；4 个 <60 字块都是正常短段落（41~59 字）",
+    "d2_title_path": "标题路径拼入正文使 case6 的 rag.md 排名 4→3（k=3 命中 5/6→6/6），但把 case1 的 Top-1 从 rag.md 0.7050 拉低到 vector-db-notes.txt 0.6532，k=1 命中 5/6→4/6 —— 提高召回但拉平区分度，与 Reranker 配套才有意义"
+  },
+  "decisions": [
+    {
+      "id": "k-default",
+      "decision": "默认 k 由 3 提到 5",
+      "by": "项目所有者",
+      "date": "2026-10-16",
+      "basis": "k=3 → 5/6；k=5 → 6/6"
+    },
+    {
+      "id": "title-path",
+      "decision": "标题路径拼入正文留到 Task 12.1 与 Reranker 一起评估",
+      "by": "项目所有者",
+      "date": "2026-10-16",
+      "basis": "体检证明它提高召回但拉平区分度（k=1 从 5/6 掉到 4/6）"
+    }
+  ]
+}

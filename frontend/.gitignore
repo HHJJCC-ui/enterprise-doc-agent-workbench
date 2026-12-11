@@ -1,0 +1,13 @@
+# 依赖与构建产物（前端局部忽略规则，不动根目录 .gitignore）
+node_modules/
+dist/
+
+# Vite / 本地缓存
+.vite/
+*.local
+
+# 日志
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

@@ -1,0 +1,151 @@
+# ==================================================================
+# 企业文档智能问答与 Agent 工作台 —— Docker Compose 部署
+#
+# 标准启动（在项目根目录）：
+#   1. cp .env.docker.example .env.docker 并填写必填项
+#   2. docker compose --env-file .env.docker up -d --build
+#      （或旧版独立命令：docker-compose --env-file .env.docker up -d --build）
+#
+# 架构：frontend(Nginx) → backend(FastAPI, 单副本) → mysql
+#       migrate 为一次性迁移任务；Milvus Lite 内嵌于 backend 进程；
+#       Redis 默认关闭（REDIS_ENABLED=false），不作为服务启动。
+# ==================================================================
+
+name: ai-project
+
+services:
+
+  # ---------------- MySQL 8 ----------------
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      # 应用专用账号（禁止把 DB_USERNAME 设为 root：官方镜像不允许以 root 作为 MYSQL_USER）
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?请在 .env.docker 中设置 DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE:-ai_project}
+      MYSQL_USER: ${DB_USERNAME:-ai_project}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?请在 .env.docker 中设置 DB_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+    # 安全默认：不向宿主机暴露端口，仅容器网络内可访问
+
+  # ---------------- 一次性数据库迁移 ----------------
+  migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: ai-project-backend:latest
+    restart: "no"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # Alembic 已与外部模型密钥解耦（backend/app/db/migration_config.py），
+    # 迁移只需要数据库连接信息，不需要任何 LLM / Embedding / Reranker Key。
+    environment:
+      DB_HOST: mysql
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USERNAME: ${DB_USERNAME:-ai_project}
+      DB_PASSWORD: ${DB_PASSWORD:?请在 .env.docker 中设置 DB_PASSWORD}
+      DB_DATABASE: ${DB_DATABASE:-ai_project}
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+
+  # ---------------- 后端（单副本） ----------------
+  backend:
+    # 🔴 永久删除要求单实例：write_gate / deletion_fence 是进程内注册表。
+    # 不要使用 `--scale backend=2` / 多副本部署；应用启动时会用 MySQL 命名锁
+    # （deletion:single_instance:<db>）保证只有一个实例能执行永久删除，
+    # 其余实例该功能返回 503。不要依赖 container_name 限制副本数 ——
+    # 同一 compose 文件还被 `-p ai-project-verify` 复用，固定名称会冲突。
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: ai-project-backend:latest
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      # ---- 数据库（服务名访问，禁止 localhost） ----
+      DB_HOST: mysql
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USERNAME: ${DB_USERNAME:-ai_project}
+      DB_PASSWORD: ${DB_PASSWORD:?请在 .env.docker 中设置 DB_PASSWORD}
+      DB_DATABASE: ${DB_DATABASE:-ai_project}
+      # ---- 认证与模型服务 ----
+      JWT_SECRET: ${JWT_SECRET:?请在 .env.docker 中设置 JWT_SECRET}
+      LLM_API_KEY: ${LLM_API_KEY:?请在 .env.docker 中设置 LLM_API_KEY}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-flash}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:?请在 .env.docker 中设置 EMBEDDING_API_KEY}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-https://api.siliconflow.cn/v1}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+      RERANK_API_KEY: ${RERANK_API_KEY:?请在 .env.docker 中设置 RERANK_API_KEY}
+      RERANK_BASE_URL: ${RERANK_BASE_URL:-https://api.siliconflow.cn/v1}
+      RERANK_MODEL: ${RERANK_MODEL:-BAAI/bge-reranker-v2-m3}
+      RERANK_ENABLED: ${RERANK_ENABLED:-true}
+      # ---- 可选开关（空值会被 Settings 的 env_ignore_empty 视为未配置） ----
+      REDIS_ENABLED: ${REDIS_ENABLED:-false}
+      DATA_ROOT: /app/backend/data
+      UPLOAD_DIR: ${UPLOAD_DIR:-}
+      VECTORSTORE_URI: ${VECTORSTORE_URI:-}
+      HYBRID_ENABLED: ${HYBRID_ENABLED:-true}
+      QUERY_REWRITE_ENABLED: ${QUERY_REWRITE_ENABLED:-false}
+      MMR_ENABLED: ${MMR_ENABLED:-false}
+      EVIDENCE_GATE_SHADOW_HMAC_KEY: ${EVIDENCE_GATE_SHADOW_HMAC_KEY:-}
+      # MCP 动态配置落到可持久化目录（默认 backend/data/mcp_servers.json 不在 Volume 内）
+      MCP_SERVERS_FILE: /app/backend/data/mcp/mcp_servers.json
+    volumes:
+      - milvus_data:/app/backend/data/milvus
+      - uploads_data:/app/backend/data/uploads
+      - evidence_data:/app/backend/data/evidence_snapshots
+      - skills_data:/app/backend/data/skills
+      - mcp_data:/app/backend/data/mcp
+    healthcheck:
+      # /health/ready 只有 MySQL 连通才返回 200；
+      # Milvus 未初始化 / Redis 关闭只如实报告，不会导致非 200。
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=4).status == 200 else 1)\""]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 20s
+    # 安全默认：不向宿主机暴露后端端口，统一经 frontend(Nginx) 访问
+
+  # ---------------- 前端（Nginx，对外入口） ----------------
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: ai-project-frontend:latest
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8000}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  # 不显式指定 name：Volume 名跟随 Compose 项目名，
+  # 用 -p 独立项目名测试时天然隔离，不会污染正式数据。
+  mysql_data:       # MySQL 业务表 + LangGraph checkpoint 表
+  milvus_data:      # Milvus Lite 向量数据（/app/backend/data/milvus）
+  uploads_data:     # 用户上传原件（/app/backend/data/uploads）
+  evidence_data:    # EvidenceGate 证据快照（/app/backend/data/evidence_snapshots）
+  skills_data:      # Skill 目录（/app/backend/data/skills，首次挂载从镜像内置技能初始化）
+  mcp_data:         # MCP 管理页动态配置（/app/backend/data/mcp/mcp_servers.json）

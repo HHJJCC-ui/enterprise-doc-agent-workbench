@@ -1,0 +1,12 @@
+# 开发 / 测试依赖（不属于运行时，生产镜像不应安装）
+#
+# 安装（在 backend/ 目录下，<venv> 为你的虚拟环境路径）：
+#   cd backend
+#   <venv>/Scripts/python.exe -m pip install -r requirements-dev.txt
+#
+# 与 requirements.txt 的关系：
+#   requirements.txt  = 运行时依赖
+#   requirements-dev.txt = 本文件，仅测试与开发工具
+
+# ---------- 测试框架 ----------
+pytest==9.2.0

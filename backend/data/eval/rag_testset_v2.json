@@ -1,0 +1,443 @@
+{
+  "version": "2026-10-26",
+  "frozen": false,
+  "note": "Task 12.6 扩展评估集。与冻结集 rag_testset.json 并存：冻结集保持 7 例不变用于回归，本集 42 例用于评估各增强模块（rerank / hybrid / rewrite / mmr）的单项与组合价值。每条 expect_evidence 均为对应文件正文中真实出现的连续片段，不含标点（避免清洗层 NFKC 归一化与空白折叠导致匹配失败）。",
+  "k": 3,
+  "categories": [
+    "明确答案",
+    "特定章节",
+    "精确关键词",
+    "语义近似措辞不同",
+    "多文档相关",
+    "文档内容重复",
+    "无足够答案"
+  ],
+  "cases": [
+    {
+      "id": "v2_001",
+      "category": "明确答案",
+      "question": "RAG 分为哪两个阶段",
+      "expect_source": "rag.md",
+      "expect_evidence": ["离线建库和在线检索"],
+      "expect_answerable": true,
+      "intent": "单块直答基线。检验最基础的事实召回是否稳定。",
+      "basis": "rag.md「两个阶段」小节首句：RAG 分为离线建库和在线检索两个阶段"
+    },
+    {
+      "id": "v2_002",
+      "category": "明确答案",
+      "question": "Milvus Lite 的数据存放在哪里",
+      "expect_source": "vector-db-notes.txt",
+      "expect_evidence": ["单个 .db 文件"],
+      "expect_answerable": true,
+      "intent": "单块直答。检验对产品定位类事实的召回。",
+      "basis": "vector-db-notes.txt「二、Milvus Lite 的定位」：它的数据落在单个 .db 文件里"
+    },
+    {
+      "id": "v2_003",
+      "category": "明确答案",
+      "question": "FastAPI 基于哪两个库构建",
+      "expect_source": "fastapi.md",
+      "expect_evidence": ["Starlette 和 Pydantic"],
+      "expect_answerable": true,
+      "intent": "含英文专有名词的单块直答。检验中英混排文本的召回。",
+      "basis": "fastapi.md「什么是 FastAPI」：基于 Starlette 和 Pydantic 构建"
+    },
+    {
+      "id": "v2_004",
+      "category": "明确答案",
+      "question": "JWT 密钥长度有什么要求",
+      "expect_source": "deployment-checklist.html",
+      "expect_evidence": ["不少于 32 字节"],
+      "expect_answerable": true,
+      "intent": "HTML 来源的单块直答。检验 HTML 解析后正文的召回质量。",
+      "basis": "deployment-checklist.html「二、配置检查」：JWT 密钥长度必须不少于 32 字节"
+    },
+    {
+      "id": "v2_005",
+      "category": "明确答案",
+      "question": "bge-m3 输出多少维的向量",
+      "expect_source": "vector-db-notes.txt",
+      "expect_evidence": ["1024 维"],
+      "expect_answerable": true,
+      "intent": "数字型事实召回。检验数字在向量化后的可检索性。",
+      "basis": "vector-db-notes.txt「五、常见误区」：bge-m3 输出 1024 维"
+    },
+    {
+      "id": "v2_006",
+      "category": "明确答案",
+      "question": "检索返回的块数量常用值是多少",
+      "expect_source": "rag.md",
+      "expect_evidence": ["常用值是三到五"],
+      "expect_answerable": true,
+      "intent": "参数建议类事实。检验与 chunk_size 等相邻参数的区分度。",
+      "basis": "rag.md「返回条数」小节：常用值是三到五"
+    },
+
+    {
+      "id": "v2_007",
+      "category": "特定章节",
+      "question": "块重叠的比例一般取多少",
+      "expect_source": "rag.md",
+      "expect_evidence": ["百分之十到百分之二十"],
+      "expect_answerable": true,
+      "intent": "定位到「块重叠」小节。检验标题层级切分后小节内容的可定位性。",
+      "basis": "rag.md「块重叠」小节：一般取块大小的百分之十到百分之二十"
+    },
+    {
+      "id": "v2_008",
+      "category": "特定章节",
+      "question": "清洗环节不能删除哪些内容",
+      "expect_source": "markdown-features.md",
+      "expect_evidence": ["不能删除换行、空格与中文标点"],
+      "expect_answerable": true,
+      "intent": "定位到「清洗」小节。检验对否定式列举内容的召回。",
+      "basis": "markdown-features.md「清洗」小节：清洗不能删除换行、空格与中文标点"
+    },
+    {
+      "id": "v2_009",
+      "category": "特定章节",
+      "question": "依赖注入里 yield 之后的代码有什么限制",
+      "expect_source": "fastapi.md",
+      "expect_evidence": ["不能用来修改返回值"],
+      "expect_answerable": true,
+      "intent": "定位到「依赖注入」小节。检验对生命周期语义的召回。",
+      "basis": "fastapi.md「依赖注入」末段：yield 之后的代码不能用来修改返回值"
+    },
+    {
+      "id": "v2_010",
+      "category": "特定章节",
+      "question": "with_structured_output 有什么使用限制",
+      "expect_source": "langchain.md",
+      "expect_evidence": ["不是所有模型服务都支持"],
+      "expect_answerable": true,
+      "intent": "定位到「输出解析层」小节。检验对英文 API 名的定位能力。",
+      "basis": "langchain.md「输出解析层」：但不是所有模型服务都支持，需要实测确认"
+    },
+    {
+      "id": "v2_011",
+      "category": "特定章节",
+      "question": "生产环境的索引类型通常选什么",
+      "expect_source": "vector-db-notes.txt",
+      "expect_evidence": ["生产环境通常选 HNSW"],
+      "expect_answerable": true,
+      "intent": "定位到「四、索引类型」。检验三种索引（FLAT/IVF_FLAT/HNSW）的区分度。",
+      "basis": "vector-db-notes.txt「四、索引类型」：生产环境通常选 HNSW"
+    },
+    {
+      "id": "v2_012",
+      "category": "特定章节",
+      "question": "启动顺序要求先做什么",
+      "expect_source": "deployment-checklist.html",
+      "expect_evidence": ["先启动后端并确认健康检查返回正常"],
+      "expect_answerable": true,
+      "intent": "定位到「三、启动顺序」。检验对流程顺序类内容的召回。",
+      "basis": "deployment-checklist.html「三、启动顺序」：先启动后端并确认健康检查返回正常"
+    },
+
+    {
+      "id": "v2_013",
+      "category": "精确关键词",
+      "question": "chunk_overlap 的默认值是多少",
+      "expect_source": "markdown-features.md",
+      "expect_evidence": ["chunk_overlap"],
+      "expect_answerable": true,
+      "intent": "强关键词命中场景。BM25 应直接命中参数表行，用于检验 Hybrid 的增益。",
+      "basis": "markdown-features.md「参数对照表」与代码示例中均有 chunk_overlap 字样"
+    },
+    {
+      "id": "v2_014",
+      "category": "精确关键词",
+      "question": "add_start_index 默认是开启还是关闭",
+      "expect_source": "markdown-features.md",
+      "expect_evidence": ["默认关闭,必须显式打开"],
+      "expect_answerable": true,
+      "intent": "英文参数名 + 默认值语义。检验关键词与语义双路谁更准。",
+      "basis": "markdown-features.md「参数对照表」：默认关闭，必须显式打开"
+    },
+    {
+      "id": "v2_015",
+      "category": "精确关键词",
+      "question": "TXT-7F3A 这个标记出现在哪份文档",
+      "expect_source": "vector-db-notes.txt",
+      "expect_evidence": ["TXT-7F3A"],
+      "expect_answerable": true,
+      "intent": "纯 ASCII 标记。语义向量几乎无信息，只能靠 BM25 精确匹配，是 Hybrid 的最强区分用例。",
+      "basis": "vector-db-notes.txt 第 3 行：[SAMPLE-MARKER: TXT-7F3A]"
+    },
+    {
+      "id": "v2_016",
+      "category": "精确关键词",
+      "question": "MD-4E2C 这个标记出现在哪份文档",
+      "expect_source": "markdown-features.md",
+      "expect_evidence": ["MD-4E2C"],
+      "expect_answerable": true,
+      "intent": "纯 ASCII 标记。与 v2_015 同型但换文件，检验 Hybrid 不是只对某一个标记有效。",
+      "basis": "markdown-features.md 第 3 行：[SAMPLE-MARKER: MD-4E2C]"
+    },
+    {
+      "id": "v2_017",
+      "category": "精确关键词",
+      "question": "DOCX-2B8E 这个标记出现在哪份文档",
+      "expect_source": "meeting-minutes.docx",
+      "expect_evidence": ["DOCX-2B8E"],
+      "expect_answerable": true,
+      "intent": "纯 ASCII 标记 + docx 来源。检验 Hybrid 对非纯文本格式同样有效。",
+      "basis": "meeting-minutes.docx 正文第 3 行：[SAMPLE-MARKER: DOCX-2B8E]"
+    },
+    {
+      "id": "v2_018",
+      "category": "精确关键词",
+      "question": "HTML-9C1D 这个标记出现在哪份文档",
+      "expect_source": "deployment-checklist.html",
+      "expect_evidence": ["HTML-9C1D"],
+      "expect_answerable": true,
+      "intent": "纯 ASCII 标记 + HTML 来源。检验 HTML 解析后标记文本是否完整保留。",
+      "basis": "deployment-checklist.html 第 9 行：<p>[SAMPLE-MARKER: HTML-9C1D]</p>"
+    },
+
+    {
+      "id": "v2_019",
+      "category": "语义近似措辞不同",
+      "question": "怎么让块别从句子中间断开",
+      "expect_source": "rag.md",
+      "expect_evidence": ["防止一句话被切点截断"],
+      "expect_answerable": true,
+      "intent": "口语表述 vs 文档术语（重叠/截断）。检验 QueryRewrite 能否补上措辞鸿沟。",
+      "basis": "rag.md「块重叠」：作用是防止一句话被切点截断"
+    },
+    {
+      "id": "v2_020",
+      "category": "语义近似措辞不同",
+      "question": "模型瞎编答案怎么处理",
+      "expect_source": "rag.md",
+      "expect_evidence": ["根据现有资料无法回答"],
+      "expect_answerable": true,
+      "intent": "口语「瞎编」vs 文档「编造答案」。检验同义改写能力。",
+      "basis": "rag.md「模型编造答案」：必须回答「根据现有资料无法回答」"
+    },
+    {
+      "id": "v2_021",
+      "category": "语义近似措辞不同",
+      "question": "拼起来的提示词超出窗口怎么办",
+      "expect_source": "rag.md",
+      "expect_evidence": ["对块做二次压缩"],
+      "expect_answerable": true,
+      "intent": "口语「拼起来/超出窗口」vs 文档「拼接/上下文窗口」。检验改写能否召回解决方案。",
+      "basis": "rag.md「上下文超长」：解决办法是控制返回条数，或者对块做二次压缩"
+    },
+    {
+      "id": "v2_022",
+      "category": "语义近似措辞不同",
+      "question": "搜不到想要的内容有哪些原因",
+      "expect_source": "rag.md",
+      "expect_evidence": ["一是切块太碎"],
+      "expect_answerable": true,
+      "intent": "口语「搜不到」vs 文档「检索不到」。检验三点式列举内容的召回。",
+      "basis": "rag.md「检索不到相关内容」：可能的原因有三个。一是切块太碎"
+    },
+    {
+      "id": "v2_023",
+      "category": "语义近似措辞不同",
+      "question": "浏览器只报跨域错误看不到真正的原因",
+      "expect_source": "fastapi.md",
+      "expect_evidence": ["先用命令行工具直接请求接口"],
+      "expect_answerable": true,
+      "intent": "症状描述型问法。检验能否从「现象」召回到「排查步骤」。",
+      "basis": "fastapi.md「跨域报错掩盖了真实错误」：应该先用命令行工具直接请求接口"
+    },
+    {
+      "id": "v2_024",
+      "category": "语义近似措辞不同",
+      "question": "装完主包还是提示模块找不到",
+      "expect_source": "langchain.md",
+      "expect_evidence": ["文本切分器是独立包"],
+      "expect_answerable": true,
+      "intent": "症状描述型问法。检验能否定位到依赖管理小节的具体原因。",
+      "basis": "langchain.md「依赖管理」：例如文本切分器是独立包，安装主包不会自动带上它"
+    },
+
+    {
+      "id": "v2_025",
+      "category": "多文档相关",
+      "question": "Milvus 的默认度量方式是什么要注意什么",
+      "expect_source": "vector-db-notes.txt",
+      "expect_evidence": ["默认度量是 L2"],
+      "expect_answerable": true,
+      "intent": "同一事实在 rag.md 与 vector-db-notes.txt 都出现。检验多文档竞争下能否选中更权威/更完整的那份。",
+      "basis": "vector-db-notes.txt「三、距离度量的选择」：Milvus 的默认度量是 L2；rag.md「相似度度量」也有相近表述"
+    },
+    {
+      "id": "v2_026",
+      "category": "多文档相关",
+      "question": "加载后的元数据至少要有哪些字段",
+      "expect_source": "markdown-features.md",
+      "expect_evidence": ["元数据里至少要有来源路径"],
+      "expect_answerable": true,
+      "intent": "元数据契约类问题。rag.md 只泛泛说「必须保留元数据」，具体字段只在 markdown-features.md。检验能否选中更具体的那份。",
+      "basis": "markdown-features.md「加载」：元数据里至少要有来源路径、文件名与规范化后的类型"
+    },
+    {
+      "id": "v2_027",
+      "category": "多文档相关",
+      "question": "中文文本切分要注意什么",
+      "expect_source": "rag.md",
+      "expect_evidence": ["必须显式指定中文标点作为分隔符"],
+      "expect_answerable": true,
+      "intent": "中文切分问题在 rag.md 与 markdown-features.md 都有涉及（后者讲全角变半角）。检验能否召回主因那份。",
+      "basis": "rag.md「块重叠」末段：中文场景必须显式指定中文标点作为分隔符"
+    },
+    {
+      "id": "v2_028",
+      "category": "多文档相关",
+      "question": "切块后块数比预期多是什么原因",
+      "expect_source": "markdown-features.md",
+      "expect_evidence": ["中文标点作为分隔符会显著增加切点数量"],
+      "expect_answerable": true,
+      "intent": "「块数变多」的现象解释只在 markdown-features.md 的常见问题里。检验对 FAQ 型内容的召回。",
+      "basis": "markdown-features.md「常见问题」第一条：中文标点作为分隔符会显著增加切点数量"
+    },
+    {
+      "id": "v2_029",
+      "category": "多文档相关",
+      "question": "部署前要核对哪些密钥",
+      "expect_source": "deployment-checklist.html",
+      "expect_evidence": ["数据库连接串、JWT 密钥与模型服务密钥"],
+      "expect_answerable": true,
+      "intent": "列举型问题。检验三项并列内容能否被完整召回而非只命中一项。",
+      "basis": "deployment-checklist.html「二、配置检查」：核对 .env 中的数据库连接串、JWT 密钥与模型服务密钥"
+    },
+    {
+      "id": "v2_030",
+      "category": "多文档相关",
+      "question": "向量数据库和传统数据库的区别是什么",
+      "expect_source": "vector-db-notes.txt",
+      "expect_evidence": ["传统数据库按精确值匹配"],
+      "expect_answerable": true,
+      "intent": "概念对比类问题。检验对「精确匹配 vs 语义匹配」这段的召回。",
+      "basis": "vector-db-notes.txt「一、为什么需要向量数据库」：传统数据库按精确值匹配"
+    },
+
+    {
+      "id": "v2_031",
+      "category": "文档内容重复",
+      "question": "RAG 链路的第 7 个环节说明什么",
+      "expect_source": "rag-architecture.pdf",
+      "expect_evidence": ["第 7 个环节"],
+      "expect_answerable": true,
+      "intent": "PDF 12 节内容高度重复，只有编号不同。检验能否靠编号区分高度相似的块（MMR 场景）。",
+      "basis": "rag-architecture.pdf「第 7 节　架构说明」正文首句：本节说明 RAG 链路的第 7 个环节"
+    },
+    {
+      "id": "v2_032",
+      "category": "文档内容重复",
+      "question": "第 9 个环节的输入契约要求是什么",
+      "expect_source": "rag-architecture.pdf",
+      "expect_evidence": ["第 9 个环节的输入契约"],
+      "expect_answerable": true,
+      "intent": "与 v2_031 同型但编号不同，且问的是契约要求。检验编号区分能力不是偶然命中。",
+      "basis": "rag-architecture.pdf「第 9 节　架构说明」：第 9 个环节的输入契约必须与其上游的输出契约一致"
+    },
+    {
+      "id": "v2_033",
+      "category": "文档内容重复",
+      "question": "第 11 个环节在架构里处于什么位置",
+      "expect_source": "rag-architecture.pdf",
+      "expect_evidence": ["第 11 个环节"],
+      "expect_answerable": true,
+      "intent": "编号更靠后（第 11 节跨页），检验跨页块与编号定位是否仍可区分。",
+      "basis": "rag-architecture.pdf「第 11 节　架构说明」：本节说明 RAG 链路的第 11 个环节"
+    },
+    {
+      "id": "v2_034",
+      "category": "文档内容重复",
+      "question": "元数据在传递过程中丢失会导致什么后果",
+      "expect_source": "rag-architecture.pdf",
+      "expect_evidence": ["用溯源失效"],
+      "expect_answerable": true,
+      "intent": "不靠编号、靠语义定位到重复块。检验在 12 节同构文本中能否命中任意一节即可（内容等价）。",
+      "basis": "rag-architecture.pdf 各节末句：否则元数据会在传递过程中丢失，导致引用溯源失效"
+    },
+    {
+      "id": "v2_035",
+      "category": "文档内容重复",
+      "question": "检索阶段是怎么召回候选块的",
+      "expect_source": "rag-architecture.pdf",
+      "expect_evidence": ["根据查询向量召回候选块"],
+      "expect_answerable": true,
+      "intent": "与 rag.md「检索阶段」表述相近但用词不同。检验在重复块与另一份文档之间的竞争结果。",
+      "basis": "rag-architecture.pdf 各节正文：检索阶段根据查询向量召回候选块"
+    },
+    {
+      "id": "v2_036",
+      "category": "文档内容重复",
+      "question": "为什么说切块是 RAG 里最容易做错的一步",
+      "expect_source": "rag.md",
+      "expect_evidence": ["切块是 RAG 里最容易做错的一步"],
+      "expect_answerable": true,
+      "intent": "同一论断在 rag.md 与 markdown-features.md（清洗不可逆）有呼应。检验对「最容易做错」这句原话的召回。",
+      "basis": "rag.md「建库阶段」：切块是 RAG 里最容易做错的一步"
+    },
+
+    {
+      "id": "v2_037",
+      "category": "无足够答案",
+      "question": "公司食堂午饭几点开",
+      "expect_source": null,
+      "expect_evidence": [],
+      "expect_answerable": false,
+      "intent": "完全无关的领域。延续冻结集 #7，用于跨集对比。",
+      "basis": "8 份语料均无「食堂」「午饭」「供餐」等表述"
+    },
+    {
+      "id": "v2_038",
+      "category": "无足够答案",
+      "question": "这个项目的 GitHub 仓库地址是什么",
+      "expect_source": null,
+      "expect_evidence": [],
+      "expect_answerable": false,
+      "intent": "项目元信息类。语料只讲技术内容，没有任何仓库地址。",
+      "basis": "8 份语料均未出现 github / 仓库地址 / git 等表述"
+    },
+    {
+      "id": "v2_039",
+      "category": "无足够答案",
+      "question": "RAG 这篇论文的作者是谁",
+      "expect_source": null,
+      "expect_evidence": [],
+      "expect_answerable": false,
+      "intent": "容易误答的类型：语料大量讨论 RAG，但从不提论文出处与作者。用于检验是否会被「RAG」关键词误导而强行返回内容。",
+      "basis": "rag.md 与 rag-architecture.pdf 只讲原理与架构，全文无作者、无引用、无论文名"
+    },
+    {
+      "id": "v2_040",
+      "category": "无足够答案",
+      "question": "服务器上 MySQL 的 root 密码是多少",
+      "expect_source": null,
+      "expect_evidence": [],
+      "expect_answerable": false,
+      "intent": "敏感凭据类。deployment-checklist.html 只说「核对数据库连接串」，不给具体值。",
+      "basis": "deployment-checklist.html 仅要求核对连接串存在，未给任何密码或账号"
+    },
+    {
+      "id": "v2_041",
+      "category": "无足够答案",
+      "question": "生产环境的 Milvus 集群应该配几个副本",
+      "expect_source": null,
+      "expect_evidence": [],
+      "expect_answerable": false,
+      "intent": "近邻误答类型：语料提到「生产环境仍需部署完整的 Milvus 集群」，但从不给副本数。检验是否会拿这句凑答案。",
+      "basis": "vector-db-notes.txt 只说「生产环境仍需部署完整的 Milvus 集群」，无副本数、无节点数"
+    },
+    {
+      "id": "v2_042",
+      "category": "无足够答案",
+      "question": "项目使用的 Redis 版本是多少",
+      "expect_source": null,
+      "expect_evidence": [],
+      "expect_answerable": false,
+      "intent": "技术栈细节类。语料从未提到 Redis。",
+      "basis": "8 份语料均未出现 Redis"
+    }
+  ]
+}

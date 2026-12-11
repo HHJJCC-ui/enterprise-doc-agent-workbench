@@ -1,0 +1,91 @@
+# AI Project 后端依赖
+#
+# 说明：
+#   1. 版本号取自**实际安装版本**（importlib.metadata），不是抄来的、也不是猜的。
+#      核对记录见 backend/docs/开发进度与验收记录.md。
+#   2. 这里只列**直接依赖**。完整的传递依赖快照用：
+#        <项目虚拟环境>/Scripts/python.exe -m pip freeze
+#   3. 安装（在 backend/ 目录下，<venv> 为你的虚拟环境路径）：
+#        cd backend
+#        <venv>/Scripts/python.exe -m pip install -r requirements.txt
+#   4. 解释器统一使用项目虚拟环境（开发时为 Python 3.12.10），不要用系统全局 Python。
+
+# ---------- Web 框架 ----------
+fastapi==0.142.2
+uvicorn==0.54.0
+# 上传接口（Step 4）的 multipart/form-data 解析。
+# 不是可选项：只要路由里出现 UploadFile / File()，FastAPI 在**定义路由时**
+# 就要求这个包，缺了会 RuntimeError（不是运行期才报，是 import 期就炸）。
+python-multipart==0.0.32
+
+# ---------- HTTP 客户端 ----------
+# app/core/rerank.py 直接用它调硅基流动的 /rerank（Task 12.1 新增）。
+# 它本来就被 langchain-openai 传递引入，但我们现在**直接 import** 它，
+# 就必须显式声明 —— 否则将来上游换掉 httpx，我们会莫名其妙崩。
+httpx==0.28.1
+
+# ---------- 数据校验与配置 ----------
+pydantic==2.13.5
+pydantic-settings==2.15.0
+python-dotenv==1.2.4
+
+# ---------- Redis 协调层（B-02 / T6） ----------
+# 只做短期执行协调（SET NX PX / Lua 安全释放 / processing 快查 / 有限等待），
+# 不是执行资格来源：执行资格永远由 MySQL 的 claim() CAS 决定。
+# 版本号 = 本机 .venv 实际安装版本（2026-11-21 安装）。
+# 要求 >=5.0：redis.asyncio.Redis.aclose() 从 5.0 起才有（旧版只有 close()）。
+redis==6.4.0
+
+# ---------- 数据库（异步） ----------
+SQLAlchemy==2.0.51
+aiomysql==0.3.2
+# aiomysql 底层的同步驱动（aiomysql 会带它，这里显式列出以便看清链路）
+PyMySQL==1.2.0
+# SQLAlchemy 异步（greenlet_spawn）的硬依赖：缺它 async engine 无法工作
+greenlet==3.5.6
+
+# ---------- 数据库迁移 ----------
+alembic==1.20.0
+
+# ---------- 认证 ----------
+bcrypt==5.0.0
+PyJWT==2.15.1
+# MySQL caching_sha2_password 认证需要
+cryptography==50.0.2
+
+# ---------- LangChain / LangGraph ----------
+langchain==1.4.4
+langchain-core==1.6.9
+langchain-openai==1.7.0
+langchain-text-splitters==1.1.3
+langchain-milvus==0.4.0
+# app/rag/loaders.py 直接 import langchain_community（文档加载器）。
+# 本地 .venv 里它一直存在（0.4.2，历史手动安装），但从未显式声明 ——
+# Docker 干净环境构建时缺失，导致 app.main 导入失败（2026-12-08 容器实测）。
+# 与上方 httpx 同理：直接 import 就必须显式声明。版本取自本地实际安装版本。
+langchain-community==0.4.2
+langgraph==1.2.14
+# Task 18 多轮记忆的持久化 checkpointer（AIOMySQLSaver）。
+# [aiomysql] extra 不能省，否则 import 期 ModuleNotFoundError；它复用上面已有的 aiomysql。
+# ⚠️ 4 张 checkpoint 表由 saver.setup() 创建，不在 Alembic 管理范围；
+#    collation 必须是 utf8mb4_0900_ai_ci，否则 json_table 的 channel 列会报 1267。
+#    详见 backend/docs/后端架构说明.md「Memory」与开发进度与验收记录.md §2.26。
+langgraph-checkpoint-mysql[aiomysql]==3.0.0
+
+# ---------- 向量库 ----------
+pymilvus==3.0.2
+# Windows 上必须显式安装：pymilvus 与 langchain-milvus 的依赖声明都排除了 win32
+milvus-lite==3.2.1
+faiss-cpu==1.15.1
+pyarrow==26.0.0
+
+# ---------- 中文分词 ----------
+# Milvus BM25 全文检索的 jieba analyzer 依赖它（Task 12.2 Hybrid Search）。
+# 不是可选项：v3 集合的 text 字段声明 analyzer_params={"type": "jieba"}，
+# 缺包时 create_collection 直接报 "JiebaAnalyzer requires the 'jieba' package"。
+# 也不能改用 standard：实测对中文「向量数据库」查询 0 命中（CJK 不切词）。
+# 注：jieba 0.42.1 只发布 sdist（无 wheel），安装时 pip 需要联网构建。
+jieba==0.42.1
+
+
+

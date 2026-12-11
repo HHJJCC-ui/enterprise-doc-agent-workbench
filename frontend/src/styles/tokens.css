@@ -1,0 +1,147 @@
+/* ==========================================================================
+   知枢 ZHISHU — Design Tokens
+   唯一的颜色、字阶、间距、圆角、阴影、动效来源。六页共用，禁止散落硬编码色值。
+
+   品牌视觉：墨蓝绿（主） + 青玉绿（强调） + 温和浅灰白（底） + 深墨（字）
+   🔴 保留全部旧变量名（--surface-2 / --radius-sm / --primary ...）以兼容已有 scoped 样式。
+   ========================================================================== */
+
+:root {
+  /* ---------- 品牌色：墨蓝绿 Ink Teal（沉稳，非 AI 紫蓝） ---------- */
+  --brand: #17645c;
+  --brand-hover: #12534c;
+  --brand-active: #0e423d;
+  --brand-soft: #e7f2ef;
+  --brand-softer: #f3f9f7;
+  --brand-border: #c2dcd5;
+  --brand-ink: #0f4a44;
+
+  /* 强调色：青玉绿 Jade（用于 Logo 枢纽、选中态、关键强调） */
+  --accent: #2fa98c;
+  --accent-strong: #21836c;
+  --accent-soft: #e9f7f2;
+  --logo-core: #2fa98c;
+
+  /* ---------- 中性色阶（温和浅灰白，略偏绿灰） ---------- */
+  --gray-0: #ffffff;
+  --gray-25: #fcfdfc;
+  --gray-50: #f8faf9;
+  --gray-100: #f3f6f5;
+  --gray-150: #edf2f0;
+  --gray-200: #e5ebe8;
+  --gray-300: #d7e0dc;
+  --gray-400: #b7c5bf;
+  --gray-500: #8a9a93;
+  --gray-600: #66766f;
+  --gray-700: #47574f;
+  --gray-800: #2c3b35;
+  --gray-900: #182720;
+  --gray-950: #101c17;
+
+  /* ---------- 语义色（旧变量名全部保留） ---------- */
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --surface-2: #f8faf9;
+  --surface-3: #f1f5f3;
+  --sidebar: #ffffff;
+  --sidebar-hover: #f1f6f4;
+  --sidebar-active: #e7f2ef;
+  --sidebar-text: #66766f;
+  --sidebar-text-strong: #182720;
+
+  --border: #e4ebe7;
+  --border-strong: #d3ded8;
+  --border-subtle: #eff3f1;
+
+  --text: #1f2f28;
+  --text-strong: #101c17;
+  --muted: #66766f;
+  --faint: #97a69f;
+
+  --primary: var(--brand);
+  --primary-hover: var(--brand-hover);
+  --primary-soft: var(--brand-soft);
+
+  --ok: #0f7a52;
+  --ok-soft: #e9f7ef;
+  --ok-border: #b9e5ca;
+  --warn: #a35c12;
+  --warn-soft: #fdf5e7;
+  --warn-border: #f0dcae;
+  --bad: #b42318;
+  --bad-soft: #fef3f2;
+  --bad-border: #f9d3cf;
+  --info: #1b6f88;
+  --info-soft: #eaf5f8;
+  --info-border: #c4e1ea;
+
+  --code-bg: #f2f6f4;
+
+  /* 品牌投影：替换旧的 rgba(79,70,229,...) 靛蓝阴影 */
+  --brand-shadow-sm: 0 1px 2px rgba(15, 74, 68, 0.20);
+  --brand-shadow-md: 0 2px 6px rgba(15, 74, 68, 0.22);
+  --brand-shadow-lg: 0 4px 16px rgba(15, 74, 68, 0.12);
+
+  /* ---------- 字体 ---------- */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "SFMono-Regular", "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-22: 22px;
+  --fs-28: 28px;
+  --lh-tight: 1.35;
+  --lh-base: 1.6;
+  --lh-relaxed: 1.75;
+
+  /* ---------- 间距系统（4px 基准） ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+
+  /* ---------- 圆角（克制） ---------- */
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius: 10px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 999px;
+
+  /* ---------- 阴影（轻量，中性墨色） ---------- */
+  --shadow-xs: 0 1px 2px rgba(16, 28, 23, 0.04);
+  --shadow-sm: 0 1px 2px rgba(16, 28, 23, 0.05);
+  --shadow-md: 0 2px 6px rgba(16, 28, 23, 0.05), 0 10px 28px rgba(16, 28, 23, 0.06);
+  --shadow-lg: 0 12px 40px rgba(16, 28, 23, 0.12);
+  --shadow-focus: 0 0 0 3px rgba(23, 100, 92, 0.16);
+  --shadow-focus-danger: 0 0 0 3px rgba(180, 35, 24, 0.12);
+
+  /* ---------- 动效 ---------- */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 260ms;
+
+  /* ---------- 布局 ---------- */
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 64px;
+  --header-h: 60px;
+  --content-max: 1280px;
+  --chat-max: 860px;
+  /* Agent 工作台局部布局变量（仅新增，不改动任何品牌色值） */
+  --chat-session-w: 280px;
+  --chat-thread-max: 780px;
+}

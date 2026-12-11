@@ -1,0 +1,447 @@
+{
+  "task": "Task 12.1 Reranker 重排序",
+  "date": "2026-10-18",
+  "note": "所有结论均来自真实调用硅基流动 /rerank。基线对照见 checkup-12.0.json / baseline.json。",
+  "env": {
+    "rerank_model": "BAAI/bge-reranker-v2-m3",
+    "rerank_base_url": "https://api.siliconflow.cn/v1",
+    "candidate_k": 20,
+    "enabled": true,
+    "timeout": 30.0,
+    "max_retries": 2,
+    "collection": "doc_chunks",
+    "chunks": 43,
+    "embedding_model": "BAAI/bge-m3",
+    "llm_model": "deepseek-flash"
+  },
+  "api_contract_probe": {
+    "endpoint": "POST https://api.siliconflow.cn/v1/rerank",
+    "auth": "Bearer <与 EMBEDDING_API_KEY 相同>",
+    "request": [
+      "model",
+      "query",
+      "documents",
+      "top_n",
+      "return_documents"
+    ],
+    "response": "{id, meta, results:[{index, relevance_score, document}]}",
+    "findings": [
+      "index 是原候选数组下标 —— 映射回 Document 的唯一可靠方式（不能靠文本匹配）",
+      "return_documents 默认 False；document 字段始终存在、值为 null（只检查键存在会误判）",
+      "top_n 不传或大于候选数 → 返回全部候选，不报错",
+      "空 documents → 400 code=20015；top_n=0 → 400；query='' → 400；坏模型 → 400 code=20012；坏 Key → 401 code=30014",
+      "超时 → httpx.ReadTimeout；4 条短候选约 780~880ms",
+      "区分度：相关 0.9925 / 无关 0.0000~0.0006"
+    ]
+  },
+  "verification": {
+    "offline": "17/17 PASS（第 7b 项首轮断言阈值写错，改用差分法后 PASS）",
+    "api": "9/9 PASS",
+    "frontend_e2e": "24/24 PASS",
+    "items": [
+      "1 import app.main → IMPORT_OK",
+      "2 重排后顺序确实变化（deployment-checklist.html 第4→第5，rag.md「关键参数」第5→第4）",
+      "3 区分度好：Top-1 0.9870 / 末位 0.0010",
+      "4 元数据逐字段保留（9 个契约键全一致），只多 rerank_score",
+      "5 top_n=1/3/5/10 返回条数全部正确",
+      "6 空候选 → []，不发请求",
+      "7 坏模型 → RerankError；差分法证明 4xx 不重试（776ms vs 717ms，差 59ms）",
+      "8 超时 → RerankError；差分法证明会重试（558ms vs 1689ms，差 1131ms，含 500ms 退避）",
+      "9 /search 返回 rerank_score 且按它降序；score（向量）单独保留，两者不混",
+      "10 冻结测试集：rerank k=3 → 6/6（baseline k=3 是 5/6）",
+      "11 标题路径 + rerank：Top-5 5/6，比标题路径单独（6/6）更差 —— 见 conclusions",
+      "12 /chat/rag 端到端真实回答；无答案仍不编造；前端展示两个分数"
+    ]
+  },
+  "compare": {
+    "table": {
+      "base_k3": {
+        "hit": "5/6",
+        "unanswerable_top1": 0.4032,
+        "avg_ms": 141
+      },
+      "base_k5": {
+        "hit": "6/6",
+        "unanswerable_top1": 0.4036,
+        "avg_ms": 134
+      },
+      "rerank_k3": {
+        "hit": "6/6",
+        "unanswerable_top1": 0.0,
+        "avg_ms": 1109
+      },
+      "rerank_k5": {
+        "hit": "6/6",
+        "unanswerable_top1": 0.0,
+        "avg_ms": 1090
+      }
+    },
+    "detail": {
+      "base_k3": {
+        "hit": "5/6",
+        "unanswerable_top1": 0.4032,
+        "avg_ms": 141,
+        "rows": [
+          {
+            "id": 1,
+            "expect": "rag.md",
+            "top1": "rag.md",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.7049874067306519,
+            "ms": 149
+          },
+          {
+            "id": 2,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.6564760804176331,
+            "ms": 134
+          },
+          {
+            "id": 3,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.6269077062606812,
+            "ms": 134
+          },
+          {
+            "id": 4,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.641919732093811,
+            "ms": 133
+          },
+          {
+            "id": 5,
+            "expect": "vector-db-notes.txt",
+            "top1": "vector-db-notes.txt",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.5923573970794678,
+            "ms": 148
+          },
+          {
+            "id": 6,
+            "expect": "rag.md",
+            "top1": "markdown-features.md",
+            "hit": false,
+            "top1_rerank": null,
+            "top1_vector": 0.5768197774887085,
+            "ms": 149
+          }
+        ]
+      },
+      "base_k5": {
+        "hit": "6/6",
+        "unanswerable_top1": 0.4036,
+        "avg_ms": 134,
+        "rows": [
+          {
+            "id": 1,
+            "expect": "rag.md",
+            "top1": "rag.md",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.7049874067306519,
+            "ms": 126
+          },
+          {
+            "id": 2,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.6564760804176331,
+            "ms": 133
+          },
+          {
+            "id": 3,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.6269077062606812,
+            "ms": 134
+          },
+          {
+            "id": 4,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.641919732093811,
+            "ms": 139
+          },
+          {
+            "id": 5,
+            "expect": "vector-db-notes.txt",
+            "top1": "vector-db-notes.txt",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.5923573970794678,
+            "ms": 133
+          },
+          {
+            "id": 6,
+            "expect": "rag.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": null,
+            "top1_vector": 0.5768197774887085,
+            "ms": 136
+          }
+        ]
+      },
+      "rerank_k3": {
+        "hit": "6/6",
+        "unanswerable_top1": 0.0,
+        "avg_ms": 1109,
+        "rows": [
+          {
+            "id": 1,
+            "expect": "rag.md",
+            "top1": "rag.md",
+            "hit": true,
+            "top1_rerank": 0.9869877099990845,
+            "top1_vector": 0.7049874067306519,
+            "ms": 1091
+          },
+          {
+            "id": 2,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": 0.9835066795349121,
+            "top1_vector": 0.6564760804176331,
+            "ms": 1249
+          },
+          {
+            "id": 3,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": 0.8749992251396179,
+            "top1_vector": 0.6269077062606812,
+            "ms": 1063
+          },
+          {
+            "id": 4,
+            "expect": "markdown-features.md",
+            "top1": "rag.md",
+            "hit": true,
+            "top1_rerank": 0.7340402603149414,
+            "top1_vector": 0.6249552369117737,
+            "ms": 1049
+          },
+          {
+            "id": 5,
+            "expect": "vector-db-notes.txt",
+            "top1": "vector-db-notes.txt",
+            "hit": true,
+            "top1_rerank": 0.911945104598999,
+            "top1_vector": 0.5923573970794678,
+            "ms": 1144
+          },
+          {
+            "id": 6,
+            "expect": "rag.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": 0.8082966208457947,
+            "top1_vector": 0.5723001956939697,
+            "ms": 1060
+          }
+        ]
+      },
+      "rerank_k5": {
+        "hit": "6/6",
+        "unanswerable_top1": 0.0,
+        "avg_ms": 1090,
+        "rows": [
+          {
+            "id": 1,
+            "expect": "rag.md",
+            "top1": "rag.md",
+            "hit": true,
+            "top1_rerank": 0.9869877099990845,
+            "top1_vector": 0.7049874067306519,
+            "ms": 1079
+          },
+          {
+            "id": 2,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": 0.9834992289543152,
+            "top1_vector": 0.6564760804176331,
+            "ms": 1099
+          },
+          {
+            "id": 3,
+            "expect": "markdown-features.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": 0.8740851879119873,
+            "top1_vector": 0.6269077062606812,
+            "ms": 1070
+          },
+          {
+            "id": 4,
+            "expect": "markdown-features.md",
+            "top1": "rag.md",
+            "hit": true,
+            "top1_rerank": 0.7340402603149414,
+            "top1_vector": 0.6249552369117737,
+            "ms": 1081
+          },
+          {
+            "id": 5,
+            "expect": "vector-db-notes.txt",
+            "top1": "vector-db-notes.txt",
+            "hit": true,
+            "top1_rerank": 0.911945104598999,
+            "top1_vector": 0.5923573970794678,
+            "ms": 1141
+          },
+          {
+            "id": 6,
+            "expect": "rag.md",
+            "top1": "markdown-features.md",
+            "hit": true,
+            "top1_rerank": 0.8048248291015625,
+            "top1_vector": 0.5723001956939697,
+            "ms": 1067
+          }
+        ]
+      }
+    }
+  },
+  "titlepath_experiment": {
+    "titlepath_only": {
+      "hit_top5": "6/6",
+      "hit_top3": "6/6",
+      "rows": [
+        {
+          "id": 1,
+          "expect": "rag.md",
+          "top1": "vector-db-notes.txt",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 2,
+          "expect": "markdown-features.md",
+          "top1": "markdown-features.md",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 3,
+          "expect": "markdown-features.md",
+          "top1": "markdown-features.md",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 4,
+          "expect": "markdown-features.md",
+          "top1": "markdown-features.md",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 5,
+          "expect": "vector-db-notes.txt",
+          "top1": "vector-db-notes.txt",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 6,
+          "expect": "rag.md",
+          "top1": "markdown-features.md",
+          "hit": true,
+          "hit3": true
+        }
+      ]
+    },
+    "titlepath_rerank": {
+      "hit_top5": "5/6",
+      "hit_top3": "5/6",
+      "rows": [
+        {
+          "id": 1,
+          "expect": "rag.md",
+          "top1": "vector-db-notes.txt",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 2,
+          "expect": "markdown-features.md",
+          "top1": "markdown-features.md",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 3,
+          "expect": "markdown-features.md",
+          "top1": "markdown-features.md",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 4,
+          "expect": "markdown-features.md",
+          "top1": "rag.md",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 5,
+          "expect": "vector-db-notes.txt",
+          "top1": "vector-db-notes.txt",
+          "hit": true,
+          "hit3": true
+        },
+        {
+          "id": 6,
+          "expect": "rag.md",
+          "top1": "markdown-features.md",
+          "hit": false,
+          "hit3": false
+        }
+      ]
+    }
+  },
+  "conclusions": {
+    "1_rerank_works": "✅ 真实生效：重排后顺序变化、分数区分度 0.9870 vs 0.0010、元数据零丢失",
+    "2_k3_sufficient": "✅ rerank 让 k=3 就达到 6/6（baseline k=3 只有 5/6），即 rerank 替代了「把 k 提到 5」这个手段",
+    "3_no_answer_signal": "🔑 无答案问题的 rerank Top-1 = 0.0000（向量分 0.3407）—— rerank_score 是「候选里到底有没有答案」的强信号，可作为未来阈值门控的依据（Task 12.6 评估）",
+    "4_cost": "⚠️ 代价：均耗时 141ms → 1109ms（+968ms，约 7.9 倍）。这是真实成本，不是可忽略的",
+    "5_titlepath_hurts_rerank": "🔴 12.0 的假设被推翻：标题路径单独 Top-5 6/6，但「标题路径 + rerank」只有 5/6（case6 变 ❌）。原因：给所有块加上标题前缀后，rerank 模型看到的是被噪声稀释的文本，精确相关性判断反而变差 → **不要采用标题路径**"
+  },
+  "decisions": [
+    {
+      "id": "title-path",
+      "decision": "不采用「标题路径拼入正文」",
+      "by": "体检数据（Task 12.0 + 12.1）",
+      "date": "2026-10-18",
+      "basis": "12.0 已证明它拉平区分度；12.1 进一步证明它对 reranker 有害（6/6 → 5/6）"
+    },
+    {
+      "id": "rerank-enabled",
+      "decision": "默认启用 rerank（RERANK_ENABLED=true）",
+      "by": "体检数据",
+      "date": "2026-10-18",
+      "basis": "k=3 命中 5/6 → 6/6，且给出「无答案」的强信号；代价是 +968ms"
+    }
+  ]
+}

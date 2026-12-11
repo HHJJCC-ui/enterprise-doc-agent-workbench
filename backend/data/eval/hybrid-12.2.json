@@ -1,0 +1,289 @@
+{
+  "task": "Task 12.2 Hybrid Search",
+  "date": "2026-10-22",
+  "testset": "data/eval/rag_testset.json",
+  "k": 3,
+  "env": {
+    "collection": "doc_chunks_v3",
+    "chunks": 43,
+    "dense_k": 20,
+    "sparse_k": 20,
+    "rrf_k": 60,
+    "rerank": true,
+    "candidate_k": 20
+  },
+  "configs": {
+    "vector_only": {
+      "hit": "6/6",
+      "sparse_calls": 0,
+      "rrf_calls": 0,
+      "cases": [
+        {
+          "id": 1,
+          "category": "明确答案",
+          "question": "Milvus 的距离度量应该选哪个",
+          "expect_source": "rag.md",
+          "expect_answerable": true,
+          "returned": [
+            "rag.md",
+            "vector-db-notes.txt",
+            "vector-db-notes.txt"
+          ],
+          "hit": true,
+          "top1_filename": "rag.md",
+          "top1_vector_score": 0.7051470875740051,
+          "top1_bm25_score": null,
+          "top1_rrf_score": null,
+          "top1_rerank_score": 0.9868760108947754
+        },
+        {
+          "id": 2,
+          "category": "特定章节",
+          "question": "递归切块器的分隔符表里为什么同时有全角和半角标点",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "returned": [
+            "markdown-features.md",
+            "rag.md",
+            "rag.md"
+          ],
+          "hit": true,
+          "top1_filename": "markdown-features.md",
+          "top1_vector_score": 0.6568459868431091,
+          "top1_bm25_score": null,
+          "top1_rrf_score": null,
+          "top1_rerank_score": 0.9838277101516724
+        },
+        {
+          "id": 3,
+          "category": "精确关键词",
+          "question": "chunk_overlap 应该设成多少",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "returned": [
+            "markdown-features.md",
+            "markdown-features.md",
+            "rag.md"
+          ],
+          "hit": true,
+          "top1_filename": "markdown-features.md",
+          "top1_vector_score": 0.6275994777679443,
+          "top1_bm25_score": null,
+          "top1_rrf_score": null,
+          "top1_rerank_score": 0.8740851879119873
+        },
+        {
+          "id": 4,
+          "category": "语义近似措辞不同",
+          "question": "怎么让切块不要从句子中间截断",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "returned": [
+            "rag.md",
+            "markdown-features.md",
+            "rag.md"
+          ],
+          "hit": true,
+          "top1_filename": "rag.md",
+          "top1_vector_score": 0.6249349117279053,
+          "top1_bm25_score": null,
+          "top1_rrf_score": null,
+          "top1_rerank_score": 0.7379294633865356
+        },
+        {
+          "id": 5,
+          "category": "多文档相关",
+          "question": "bge-m3 的向量维度是多少，写入时要注意什么",
+          "expect_source": "vector-db-notes.txt",
+          "expect_answerable": true,
+          "returned": [
+            "vector-db-notes.txt",
+            "rag-architecture.pdf",
+            "rag-architecture.pdf"
+          ],
+          "hit": true,
+          "top1_filename": "vector-db-notes.txt",
+          "top1_vector_score": 0.5929898023605347,
+          "top1_bm25_score": null,
+          "top1_rrf_score": null,
+          "top1_rerank_score": 0.9115429520606995
+        },
+        {
+          "id": 6,
+          "category": "文档内容重复",
+          "question": "切块为什么要保留元数据",
+          "expect_source": "rag.md",
+          "expect_answerable": true,
+          "returned": [
+            "markdown-features.md",
+            "rag.md",
+            "rag.md"
+          ],
+          "hit": true,
+          "top1_filename": "markdown-features.md",
+          "top1_vector_score": 0.572020411491394,
+          "top1_bm25_score": null,
+          "top1_rrf_score": null,
+          "top1_rerank_score": 0.8082966208457947
+        },
+        {
+          "id": 7,
+          "category": "无足够答案",
+          "question": "公司食堂午饭几点开",
+          "expect_source": null,
+          "expect_answerable": false,
+          "returned": [
+            "markdown-features.md",
+            "rag-architecture.pdf",
+            "rag.md"
+          ],
+          "hit": null,
+          "top1_filename": "markdown-features.md",
+          "top1_vector_score": 0.34004831314086914,
+          "top1_bm25_score": null,
+          "top1_rrf_score": null,
+          "top1_rerank_score": 4.6746648877160624e-05
+        }
+      ]
+    },
+    "hybrid": {
+      "hit": "6/6",
+      "sparse_calls": 7,
+      "rrf_calls": 7,
+      "cases": [
+        {
+          "id": 1,
+          "category": "明确答案",
+          "question": "Milvus 的距离度量应该选哪个",
+          "expect_source": "rag.md",
+          "expect_answerable": true,
+          "returned": [
+            "rag.md",
+            "vector-db-notes.txt",
+            "vector-db-notes.txt"
+          ],
+          "hit": true,
+          "top1_filename": "rag.md",
+          "top1_vector_score": 0.7051470875740051,
+          "top1_bm25_score": -13.799263000488281,
+          "top1_rrf_score": 0.03278688524590164,
+          "top1_rerank_score": 0.9869750738143921
+        },
+        {
+          "id": 2,
+          "category": "特定章节",
+          "question": "递归切块器的分隔符表里为什么同时有全角和半角标点",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "returned": [
+            "markdown-features.md",
+            "rag.md",
+            "rag.md"
+          ],
+          "hit": true,
+          "top1_filename": "markdown-features.md",
+          "top1_vector_score": 0.6568459868431091,
+          "top1_bm25_score": -40.30583572387695,
+          "top1_rrf_score": 0.03278688524590164,
+          "top1_rerank_score": 0.9839447140693665
+        },
+        {
+          "id": 3,
+          "category": "精确关键词",
+          "question": "chunk_overlap 应该设成多少",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "returned": [
+            "markdown-features.md",
+            "markdown-features.md",
+            "rag.md"
+          ],
+          "hit": true,
+          "top1_filename": "markdown-features.md",
+          "top1_vector_score": 0.6275994777679443,
+          "top1_bm25_score": -10.418561935424805,
+          "top1_rrf_score": 0.03252247488101534,
+          "top1_rerank_score": 0.8741483092308044
+        },
+        {
+          "id": 4,
+          "category": "语义近似措辞不同",
+          "question": "怎么让切块不要从句子中间截断",
+          "expect_source": "markdown-features.md",
+          "expect_answerable": true,
+          "returned": [
+            "rag.md",
+            "markdown-features.md",
+            "rag.md"
+          ],
+          "hit": true,
+          "top1_filename": "rag.md",
+          "top1_vector_score": 0.6249349117279053,
+          "top1_bm25_score": -13.416536331176758,
+          "top1_rrf_score": 0.03252247488101534,
+          "top1_rerank_score": 0.7359084486961365
+        },
+        {
+          "id": 5,
+          "category": "多文档相关",
+          "question": "bge-m3 的向量维度是多少，写入时要注意什么",
+          "expect_source": "vector-db-notes.txt",
+          "expect_answerable": true,
+          "returned": [
+            "vector-db-notes.txt",
+            "rag-architecture.pdf",
+            "rag-architecture.pdf"
+          ],
+          "hit": true,
+          "top1_filename": "vector-db-notes.txt",
+          "top1_vector_score": 0.5929898023605347,
+          "top1_bm25_score": -11.162602424621582,
+          "top1_rrf_score": 0.03278688524590164,
+          "top1_rerank_score": 0.911945104598999
+        },
+        {
+          "id": 6,
+          "category": "文档内容重复",
+          "question": "切块为什么要保留元数据",
+          "expect_source": "rag.md",
+          "expect_answerable": true,
+          "returned": [
+            "markdown-features.md",
+            "rag.md",
+            "rag.md"
+          ],
+          "hit": true,
+          "top1_filename": "markdown-features.md",
+          "top1_vector_score": 0.572020411491394,
+          "top1_bm25_score": -4.08738374710083,
+          "top1_rrf_score": 0.03036576949620428,
+          "top1_rerank_score": 0.8024918437004089
+        },
+        {
+          "id": 7,
+          "category": "无足够答案",
+          "question": "公司食堂午饭几点开",
+          "expect_source": null,
+          "expect_answerable": false,
+          "returned": [
+            "markdown-features.md",
+            "rag.md",
+            "rag-architecture.pdf"
+          ],
+          "hit": null,
+          "top1_filename": "markdown-features.md",
+          "top1_vector_score": 0.34004831314086914,
+          "top1_bm25_score": null,
+          "top1_rrf_score": 0.012987012987012988,
+          "top1_rerank_score": 4.6746648877160624e-05
+        }
+      ]
+    }
+  },
+  "diff": {
+    "gained": [],
+    "lost": [],
+    "reordered_top1": [],
+    "identical_returned": 6
+  }
+}

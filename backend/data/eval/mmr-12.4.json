@@ -1,0 +1,412 @@
+{
+  "task": "Task 12.4 MMR",
+  "date": "2026-10-26",
+  "testset": "data/eval/rag_testset.json",
+  "env": {
+    "collection": "doc_chunks_v3",
+    "chunks": 43,
+    "hybrid": true,
+    "rerank": true,
+    "candidate_k": 20,
+    "pool_k": 50,
+    "lambda_mult": 0.5
+  },
+  "configs": {
+    "k3": {
+      "off": {
+        "hit": "6/6",
+        "avg_pairwise_cos": 0.6712,
+        "max_same_doc": 1.86,
+        "cases": [
+          {
+            "id": 1,
+            "category": "明确答案",
+            "returned": [
+              "rag.md",
+              "vector-db-notes.txt",
+              "vector-db-notes.txt"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.747,
+            "max_same_doc": 2
+          },
+          {
+            "id": 2,
+            "category": "特定章节",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.7169,
+            "max_same_doc": 2
+          },
+          {
+            "id": 3,
+            "category": "精确关键词",
+            "returned": [
+              "markdown-features.md",
+              "markdown-features.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6542,
+            "max_same_doc": 2
+          },
+          {
+            "id": 4,
+            "category": "语义近似措辞不同",
+            "returned": [
+              "rag.md",
+              "markdown-features.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.7085,
+            "max_same_doc": 2
+          },
+          {
+            "id": 5,
+            "category": "多文档相关",
+            "returned": [
+              "vector-db-notes.txt",
+              "rag-architecture.pdf",
+              "rag-architecture.pdf"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6858,
+            "max_same_doc": 2
+          },
+          {
+            "id": 6,
+            "category": "文档内容重复",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6192,
+            "max_same_doc": 2
+          },
+          {
+            "id": 7,
+            "category": "无足够答案",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag-architecture.pdf"
+            ],
+            "hit": null,
+            "avg_pairwise_cos": 0.5669,
+            "max_same_doc": 1
+          }
+        ]
+      },
+      "on": {
+        "hit": "6/6",
+        "avg_pairwise_cos": 0.6528,
+        "max_same_doc": 1.71,
+        "cases": [
+          {
+            "id": 1,
+            "category": "明确答案",
+            "returned": [
+              "rag.md",
+              "vector-db-notes.txt",
+              "vector-db-notes.txt"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.747,
+            "max_same_doc": 2
+          },
+          {
+            "id": 2,
+            "category": "特定章节",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.7169,
+            "max_same_doc": 2
+          },
+          {
+            "id": 3,
+            "category": "精确关键词",
+            "returned": [
+              "markdown-features.md",
+              "markdown-features.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6319,
+            "max_same_doc": 2
+          },
+          {
+            "id": 4,
+            "category": "语义近似措辞不同",
+            "returned": [
+              "rag.md",
+              "markdown-features.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.7085,
+            "max_same_doc": 2
+          },
+          {
+            "id": 5,
+            "category": "多文档相关",
+            "returned": [
+              "vector-db-notes.txt",
+              "markdown-features.md",
+              "rag-architecture.pdf"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.5548,
+            "max_same_doc": 1
+          },
+          {
+            "id": 6,
+            "category": "文档内容重复",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6438,
+            "max_same_doc": 2
+          },
+          {
+            "id": 7,
+            "category": "无足够答案",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag-architecture.pdf"
+            ],
+            "hit": null,
+            "avg_pairwise_cos": 0.5669,
+            "max_same_doc": 1
+          }
+        ]
+      }
+    },
+    "k5": {
+      "off": {
+        "hit": "6/6",
+        "avg_pairwise_cos": 0.6402,
+        "max_same_doc": 2.57,
+        "cases": [
+          {
+            "id": 1,
+            "category": "明确答案",
+            "returned": [
+              "rag.md",
+              "vector-db-notes.txt",
+              "vector-db-notes.txt",
+              "rag.md",
+              "deployment-checklist.html"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6289,
+            "max_same_doc": 2
+          },
+          {
+            "id": 2,
+            "category": "特定章节",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag.md",
+              "rag.md",
+              "markdown-features.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6678,
+            "max_same_doc": 3
+          },
+          {
+            "id": 3,
+            "category": "精确关键词",
+            "returned": [
+              "markdown-features.md",
+              "markdown-features.md",
+              "rag.md",
+              "rag.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6634,
+            "max_same_doc": 3
+          },
+          {
+            "id": 4,
+            "category": "语义近似措辞不同",
+            "returned": [
+              "rag.md",
+              "markdown-features.md",
+              "rag.md",
+              "rag.md",
+              "markdown-features.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6678,
+            "max_same_doc": 3
+          },
+          {
+            "id": 5,
+            "category": "多文档相关",
+            "returned": [
+              "vector-db-notes.txt",
+              "rag-architecture.pdf",
+              "rag-architecture.pdf",
+              "markdown-features.md",
+              "rag-architecture.pdf"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6783,
+            "max_same_doc": 3
+          },
+          {
+            "id": 6,
+            "category": "文档内容重复",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag.md",
+              "rag-architecture.pdf",
+              "markdown-features.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.5879,
+            "max_same_doc": 2
+          },
+          {
+            "id": 7,
+            "category": "无足够答案",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag-architecture.pdf",
+              "deployment-checklist.html",
+              "rag-architecture.pdf"
+            ],
+            "hit": null,
+            "avg_pairwise_cos": 0.5874,
+            "max_same_doc": 2
+          }
+        ]
+      },
+      "on": {
+        "hit": "6/6",
+        "avg_pairwise_cos": 0.624,
+        "max_same_doc": 2.43,
+        "cases": [
+          {
+            "id": 1,
+            "category": "明确答案",
+            "returned": [
+              "rag.md",
+              "vector-db-notes.txt",
+              "vector-db-notes.txt",
+              "deployment-checklist.html",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6113,
+            "max_same_doc": 2
+          },
+          {
+            "id": 2,
+            "category": "特定章节",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag.md",
+              "rag.md",
+              "markdown-features.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6678,
+            "max_same_doc": 3
+          },
+          {
+            "id": 3,
+            "category": "精确关键词",
+            "returned": [
+              "markdown-features.md",
+              "markdown-features.md",
+              "rag.md",
+              "rag.md",
+              "rag.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6524,
+            "max_same_doc": 3
+          },
+          {
+            "id": 4,
+            "category": "语义近似措辞不同",
+            "returned": [
+              "rag.md",
+              "markdown-features.md",
+              "rag.md",
+              "rag.md",
+              "markdown-features.md"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6678,
+            "max_same_doc": 3
+          },
+          {
+            "id": 5,
+            "category": "多文档相关",
+            "returned": [
+              "vector-db-notes.txt",
+              "markdown-features.md",
+              "rag-architecture.pdf",
+              "markdown-features.md",
+              "vector-db-notes.txt"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.5737,
+            "max_same_doc": 2
+          },
+          {
+            "id": 6,
+            "category": "文档内容重复",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag.md",
+              "markdown-features.md",
+              "rag-architecture.pdf"
+            ],
+            "hit": true,
+            "avg_pairwise_cos": 0.6077,
+            "max_same_doc": 2
+          },
+          {
+            "id": 7,
+            "category": "无足够答案",
+            "returned": [
+              "markdown-features.md",
+              "rag.md",
+              "rag-architecture.pdf",
+              "deployment-checklist.html",
+              "rag-architecture.pdf"
+            ],
+            "hit": null,
+            "avg_pairwise_cos": 0.5874,
+            "max_same_doc": 2
+          }
+        ]
+      }
+    }
+  }
+}
